@@ -30,8 +30,36 @@ Confirm these before planning; ask for whatever is missing:
 |-------|-------|
 | Dates | Resolve relative dates ("next week") to explicit ISO dates (`YYYY-MM-DD`). |
 | Meal slots | Which of `breakfast` / `lunch` / `dinner` / `side` per day. |
-| Dietary | Preferences and hard restrictions (allergies, vegetarian, etc.). |
-| People | Headcount, to compare against recipe servings. |
+| Dietary | Read the household profile (below). Confirm per-person restrictions vs preferences; ask for anything missing or unclear. |
+| People | Which household members are eating, to compare against recipe servings and resolve each person's diet. |
+
+Read `~/.config/meal-planning/household.md` for the household's diets. If it is
+missing, or the request names a person or diet not in it, offer to create or
+update it, and do so on confirmation. When an item's restriction-vs-preference
+status is unclear from the file, ask — the distinction is safety-critical.
+
+## Dietary model
+
+Each dietary item is one of two tiers:
+
+- **Restriction** — allergy, "no pork", religious/medical. **Never** violated, for
+  anyone, under any goal.
+- **Preference** — vegetarian-by-choice, "less red meat". The default target, but
+  may be traded off **occasionally** to serve variety, efficiency, or the calendar
+  — always flagged with a reason in the proposal.
+
+**Allergy gate:** the restriction/preference split also decides whether the
+split-protein trick is safe. "Protein on the side" is fine for a preference (e.g.
+vegetarian by choice) but **forbidden** when an affected member's restriction is an
+allergy that cross-contamination would violate.
+
+Example `~/.config/meal-planning/household.md`:
+
+    # Household
+
+    - **Will** — omnivore, no restrictions
+    - **Alex** — vegetarian (preference, not allergy)
+    - **Sam** — no pork (restriction); shellfish allergy (restriction)
 
 ## Step 2 — Read the calendar
 
