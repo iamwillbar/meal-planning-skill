@@ -119,8 +119,12 @@ Note where a recipe's `servings` differs from headcount and flag scaling in the 
 
 Present a table and ask the user to approve or tweak. **Do not write to Mealie yet.**
 
-| Date | Meal | Recipe / entry | Prep note (why) | Servings vs people | Shared ingredients |
-|------|------|----------------|-----------------|--------------------|--------------------|
+| Date | Meal | Recipe / entry | How it covers the household | Prep note (why) | Effort |
+|------|------|----------------|-----------------------------|-----------------|--------|
+
+Follow the table with a one-line summary of how many nights are **shared** vs
+**split** vs **separate**, so over-splitting is visible before approval. Flag any
+preference traded off and why. Still note where `servings` differs from headcount.
 
 ## Step 6 — Write to Mealie
 
@@ -130,7 +134,12 @@ After approval:
 2. `create_mealplan_bulk` — one entry per slot with `date` (ISO), `entry_type`, and either
    `recipe_id` (existing recipe) **or** `title` (free-text: leftovers, eat out, simple meal). Never
    both.
-3. Report back what was created.
+3. For a **split-protein** night, write the base dish as the `dinner` recipe entry
+   **and** a free-text `side` entry on the same date for the add-on protein,
+   labeled for whom (e.g. `title: "Grilled chicken — for the omnivores"`, no
+   `recipe_id`). For **separate** meals, write distinct entries per diet.
+4. Report back what was created, including the **shared / split / separate**
+   breakdown for the week.
 
 ## Mealie gotchas
 
@@ -148,3 +157,7 @@ After approval:
 - Over-repeating a protein or cuisine across the week.
 - Buying a perishable used in only one meal (waste); not clustering its uses.
 - Forgetting to flag when a recipe serves fewer/more than the headcount.
+- Handling an **allergy** with a "protein on the side" add-on (cross-contamination
+  can violate the restriction — only preferences qualify for split protein).
+- Splitting or cooking separate meals when a fully-shared dish would satisfy
+  everyone (needless cooking burden).
