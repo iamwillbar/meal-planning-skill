@@ -1,0 +1,103 @@
+---
+name: meal-planning
+description: Use when the user asks to plan meals — dinners, lunches, breakfasts, or a full week — for a set of days and wants the plan built in Mealie. Triggers on "plan my dinners", "meal plan for next week", mentions of dietary restrictions, number of people, leftovers, eating out, prep time, or working around a calendar/schedule.
+---
+
+# Meal Planning
+
+## Overview
+
+Turn a request for days + meals + diet + headcount into a calendar-aware, variety-balanced,
+ingredient-efficient meal plan, and write it into Mealie **after the user approves it**. Source from
+existing Mealie recipes; use free-text entries (e.g. "Leftovers", "Eat out") for gaps.
+
+Tool argument shapes and the tools this workflow uses live in `references/mealie-cheatsheet.md`.
+The user's calendar is read through whatever calendar tool the agent has (busy/free windows, event
+times) — this skill is not tied to a specific provider.
+
+## When to use
+
+- User asks to plan meals/dinners/lunches for specific days or a week and wants it in Mealie.
+- Request includes dietary needs, number of people, or "work around my schedule / prep time".
+
+**Not for:** looking up a single recipe, editing one recipe, or generating a shopping list only.
+
+## Step 1 — Gather requirements
+
+Confirm these before planning; ask for whatever is missing:
+
+| Input | Notes |
+|-------|-------|
+| Dates | Resolve relative dates ("next week") to explicit ISO dates (`YYYY-MM-DD`). |
+| Meal slots | Which of `breakfast` / `lunch` / `dinner` / `side` per day. |
+| Dietary | Preferences and hard restrictions (allergies, vegetarian, etc.). |
+| People | Headcount, to compare against recipe servings. |
+
+## Step 2 — Read the calendar
+
+Pull events for each target date and tag the day to drive selection:
+
+| Signal | Tag |
+|--------|-----|
+| Busy day / short evening window | **quick meal** (or eat-out candidate) |
+| Open evening | room for an **involved** recipe |
+| Big-batch cook tonight, or early/late commitment next day | next night = **leftovers** |
+| Travel / dinner event / social plans | **eat out** |
+
+## Step 3 — Survey Mealie recipes
+
+1. Resolve dietary/quick filters to **slugs first** with `get_tags` / `get_categories`. Filters take
+   slugs or UUIDs, **never display names**.
+2. `get_recipes` with `search` / `categories` / `tags` to find candidates.
+3. `get_recipe_concise` on candidates to read time, servings, and ingredients.
+4. Prefer recipes not made recently (check last-made) for variety.
+
+## Step 4 — Draft the plan
+
+Apply in priority order:
+
+1. **Calendar constraint** per day (quick / involved / leftovers / eat out).
+2. **Dietary compliance** — never violate a hard restriction.
+3. **Variety** — rotate proteins, cuisines, and cooking methods; avoid repeats.
+4. **Ingredient overlap** — reuse a perishable across 2–3 meals and cluster its uses so it's consumed
+   before spoiling. Assume ~2 shopping trips per 7 days: front-load meals using trip-1 perishables,
+   put trip-2 perishables in later meals.
+5. Fill leftovers / eat-out / simple-meal slots as **free-text entries** (no recipe). To seed a
+   leftovers night, deliberately place a recipe that serves more than the headcount the night before.
+
+Note where a recipe's `servings` differs from headcount and flag scaling in the proposal
+(informational — no shopping list is produced).
+
+## Step 5 — Propose & confirm
+
+Present a table and ask the user to approve or tweak. **Do not write to Mealie yet.**
+
+| Date | Meal | Recipe / entry | Prep note (why) | Servings vs people | Shared ingredients |
+|------|------|----------------|-----------------|--------------------|--------------------|
+
+## Step 6 — Write to Mealie
+
+After approval:
+
+1. `get_all_mealplans` for the date range to avoid duplicating existing entries.
+2. `create_mealplan_bulk` — one entry per slot with `date` (ISO), `entry_type`, and either
+   `recipe_id` (existing recipe) **or** `title` (free-text: leftovers, eat out, simple meal). Never
+   both.
+3. Report back what was created.
+
+## Mealie gotchas
+
+- Tag/category filters need **slugs or UUIDs**, not display names — look them up first.
+- `entry_type` ∈ {`breakfast`, `lunch`, `dinner`, `side`}.
+- Recipe entries need the recipe **UUID** (from `get_recipes`); free-text entries use `title` with
+  no `recipe_id`.
+- Prefer `create_mealplan_bulk` for a whole week over one call per slot.
+
+## Common mistakes
+
+- Writing to Mealie before the user approves the draft.
+- Filtering recipes by display name instead of slug (returns nothing).
+- Ignoring the calendar — putting a 90-minute recipe on a packed evening.
+- Over-repeating a protein or cuisine across the week.
+- Buying a perishable used in only one meal (waste); not clustering its uses.
+- Forgetting to flag when a recipe serves fewer/more than the headcount.
