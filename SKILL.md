@@ -85,7 +85,26 @@ Pull events for each target date and tag the day to drive selection:
 Apply in priority order:
 
 1. **Calendar constraint** per day (quick / involved / leftovers / eat out).
-2. **Dietary compliance** — never violate a hard restriction.
+2. **Dietary compliance (mixed household)** — for each meal, take the first option
+   that fits well:
+   1. **Fully shared** — one recipe satisfying every member's restrictions *and*
+      preferences. Default; strongly preferred.
+   2. **Split protein** — base dish satisfies the restricted member(s); a separable
+      add-on protein covers the others. Eligible only when **all** hold: the base
+      is compliant on its own for the restricted member(s); the protein is added on
+      top / on the side / cooked separately per the recipe (read
+      `get_recipe_concise` — ingredients + instructions); and no affected member's
+      restriction is a cross-contamination allergy. Written as a recipe entry + a
+      free-text `side` entry.
+   3. **Trade off a preference** — only if no good shared/split option exists,
+      occasionally violate a *preference* (never a restriction), flagged with its
+      reason in the proposal.
+   4. **Separate meals** — last resort: distinct entries per diet.
+
+   **Cooking burden is a cost to minimize.** If a night *can* be fully shared
+   without violating a restriction, it **must** be — never reach for split/separate
+   just to satisfy a preference. Fully-shared should cover most nights; split is
+   occasional; separate is rare.
 3. **Variety** — rotate proteins, cuisines, and cooking methods; avoid repeats.
 4. **Ingredient overlap** — reuse a perishable across 2–3 meals and cluster its uses so it's consumed
    before spoiling. Assume ~2 shopping trips per 7 days: front-load meals using trip-1 perishables,
