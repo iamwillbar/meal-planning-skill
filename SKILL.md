@@ -122,7 +122,21 @@ Present a table and ask the user to approve or tweak. **Do not write to Mealie y
 | Date | Meal | Recipe / entry | How it covers the household | Prep note (why) | Effort |
 |------|------|----------------|-----------------------------|-----------------|--------|
 
-Follow the table with a one-line summary of how many nights are **shared** vs
+**Link each Mealie recipe** in the "Recipe / entry" column to its recipe page, e.g.
+`[Chicken Tikka Masala](https://<mealie-host>/g/<group>/r/<slug>)`. Free-text entries
+(Leftovers, Eat out, simple meals) have no recipe — leave them as plain text.
+
+After the table, add a **photo gallery** for the proposed recipes so the user can see
+them at a glance (images render on surfaces that support them; the links above always
+work). One thumbnail per distinct recipe, captioned with its name:
+
+    ![Chicken Tikka Masala](https://<mealie-host>/api/media/recipes/<recipe_id>/images/min-original.webp)
+
+See `references/mealie-cheatsheet.md` for how to build the page and image URLs from the
+`slug` and `id` returned by `get_recipes`. Skip the gallery entry for any recipe with no
+image.
+
+Follow the gallery with a one-line summary of how many nights are **shared** vs
 **split** vs **separate**, so over-splitting is visible before approval. Flag any
 preference traded off and why. Still note where `servings` differs from headcount.
 
